@@ -232,22 +232,58 @@ def create_app(test_config=None):
             shared=[d for d in shared if d],
             grants_by_doc=grants_by_doc
         )
+
+    @app.route("/upload", methods=["POST"])
+    @login_required
+    def upload():
+        uploaded = request.files.get("file")
     
+        if not uploaded or not uploaded.filename:
+            flash("Choose a file to upload.", "error")
+            return redirect(url_for("dashboard"))
     
-        @app.route("/document/<doc_id>")
-        @login_required
-        def view_document(doc_id):
-            doc = db.session.get(Document, doc_id)
-            if not doc or not can_view(doc):
-                abort(404)
-            path = Path(app.config["UPLOAD_FOLDER"]) / doc.storage_name
-            if not path.is_file():
-                abort(404)
-            record_audit(current_user.id, "view", doc.id)
-            db.session.commit()
-            # Inline content is still served only after fresh server-side authorization.
-            return send_file(path, mimetype=doc.content_type, as_attachment=False,
-                             download_name=doc.original_name, conditional=False)
+        original = secure_filename(uploaded.filename)[:255]
+        if not original:
+            abort(400)
+    
+        storage_name = uuid.uuid4().hex
+        path = Path(app.config["UPLOAD_FOLDER"]) / storage_name
+        uploaded.save(path)
+    
+        size = path.stat().st_size
+    
+        doc = Document(
+            owner_id=current_user.id,
+            original_name=original,
+            storage_name=storage_name,
+            content_type=uploaded.mimetype or "application/octet-stream",
+            size=size
+        )
+    
+        db.session.add(doc)
+        db.session.flush()
+    
+        record_audit(current_user.id, "upload", doc.id)
+        db.session.commit()
+    
+        flash("Document uploaded privately.", "success")
+        return redirect(url_for("dashboard"))
+        
+    
+    @app.route("/document/<doc_id>")
+    @login_required
+    def view_document(doc_id):
+        doc = db.session.get(Document, doc_id)
+        if not doc or not can_view(doc):
+            abort(404)
+        path = Path(app.config["UPLOAD_FOLDER"]) / doc.storage_name
+        if not path.is_file():
+            abort(404)
+        record_audit(current_user.id, "view", doc.id)
+        db.session.commit()
+        # Inline content is still served only after fresh server-side authorization.
+        return send_file(path, mimetype=doc.content_type, as_attachment=False,
+                            download_name=doc.original_name, conditional=False)
 
     @app.route("/document/<doc_id>/download")
     @login_required
