@@ -1,4 +1,42 @@
 {% extends "base.html" %}{% block title %}My documents · TrustVault{% endblock %}{% block content %}<div class="pagehead"><div><div class="eyebrow">SECURE WORKSPACE</div><h1>My documents</h1><p class="muted">Welcome, {{ current_user.email }}. Your files are private until you share them.</p></div></div>
 <section class="panel"><h2>Upload a document</h2><form class="upload" method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="file" name="file" required><button class="btn primary">Upload privately</button></form><small>Maximum file size: 20 MB. Uploaded files are stored outside the public web directory.</small></section>
-<h2 class="section-title">Documents you own <span>{{ owned|length }}</span></h2>{% if owned %}<div class="docgrid">{% for doc in owned %}<article class="doc"><div class="fileicon">▤</div><h3>{{ doc.original_name }}</h3><p class="muted">{{ (doc.size / 1024)|round(1) }} KB · {{ doc.created_at.strftime('%d %b %Y') }}</p><div class="docactions"><a href="{{ url_for('view_document', doc_id=doc.id) }}">View</a><a href="{{ url_for('document_audit', doc_id=doc.id) }}">Audit trail</a></div><form class="shareform" method="post" action="{{ url_for('share_document', doc_id=doc.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="email" name="email" placeholder="Colleague's email" required><select name="permission"><option value="view">View only</option><option value="download">Can download</option></select><button class="btn small">Share</button></form><form method="post" action="{{ url_for('delete_document', doc_id=doc.id) }}" onsubmit="return confirm('Delete this document?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-danger">Delete document</button></form></article>{% endfor %}</div>{% else %}<div class="empty">No documents yet. Upload your first file above.</div>{% endif %}
+<h2 class="section-title">Documents you own <span>{{ owned|length }}</span></h2>{% if owned %}<div class="docgrid">{% for doc in owned %}<article class="doc"><div class="fileicon">▤</div><h3>{{ doc.original_name }}</h3><p class="muted">{{ (doc.size / 1024)|round(1) }} KB · {{ doc.created_at.strftime('%d %b %Y') }}</p><div class="docactions"><a href="{{ url_for('view_document', doc_id=doc.id) }}">View</a><a href="{{ url_for('document_audit', doc_id=doc.id) }}">Audit trail</a></div><form class="shareform" method="post" action="{{ url_for('share_document', doc_id=doc.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="email" name="email" placeholder="Colleague's email" required><select name="permission"><option value="view">View only</option><option value="download">Can download</option></select><button class="btn small">Share</button>
+<div class="shared-access">
+    <h4>Shared access</h4>
+
+    {% set grants = grants_by_doc.get(doc.id, []) %}
+
+    {% if grants %}
+        {% for grant, recipient in grants %}
+            <div class="grant-row">
+                <span>
+                    {{ recipient.email }} —
+                    {{ grant.permission }}
+                </span>
+
+                {% if grant.active %}
+                    <form method="post"
+                          action="{{ url_for('revoke_document',
+                          doc_id=doc.id,
+                          user_id=recipient.id) }}"
+                          onsubmit="return confirm('Revoke this user access?')">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button class="text-danger" type="submit">
+                            Revoke access
+                        </button>
+                    </form>
+                {% else %}
+                    <span>Revoked</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="muted">Not shared with anyone yet.</p>
+    {% endif %}
+</div>
+</form><form method="post" action="{{ url_for('delete_document', doc_id=doc.id) }}" onsubmit="return confirm('Delete this document?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-danger">Delete document</button></form></article>{% endfor %}</div>{% else %}<div class="empty">No documents yet. Upload your first file above.</div>{% endif %}
 <h2 class="section-title">Shared with me <span>{{ shared|length }}</span></h2>{% if shared %}<div class="docgrid">{% for doc in shared %}{% set g = namespace(permission='view') %}{% for grant in doc.owner.owned_documents %}{% endfor %}<article class="doc"><div class="fileicon">⇩</div><h3>{{ doc.original_name }}</h3><p class="muted">Shared by {{ doc.owner.email }}</p><div class="docactions"><a href="{{ url_for('view_document', doc_id=doc.id) }}">Open document</a><a href="{{ url_for('download_document', doc_id=doc.id) }}">Download (if permitted)</a></div></article>{% endfor %}</div>{% else %}<div class="empty">No one has shared a document with you yet.</div>{% endif %}{% endblock %}
