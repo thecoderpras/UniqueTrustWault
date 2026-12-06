@@ -132,6 +132,15 @@ def create_app(test_config=None):
 
     def owner_or_admin(doc):
         return current_user.is_authenticated and (current_user.is_admin or doc.owner_id == current_user.id)
+        
+    @app.route("/debug/my-status")
+    @login_required
+    def my_status():
+        return jsonify({
+            "email": current_user.email,
+            "user_id": current_user.id,
+            "is_admin": current_user.is_admin
+        })
 
     def require_owner(doc):
         if not owner_or_admin(doc):
