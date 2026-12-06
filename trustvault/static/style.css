@@ -1,2 +1,33 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{--ink:#17211f;--muted:#71807b;--line:#e4eae6;--green:#176b52;--pale:#eef6f1;--bg:#f8faf8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}nav{height:76px;padding:0 max(calc((100% - 1120px)/2),24px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#fff}nav a{color:var(--ink);text-decoration:none;margin-left:24px;font-weight:600;font-size:14px}.brand{font:800 21px Manrope,sans-serif;margin:0;color:var(--green)}nav .nav-cta{background:var(--green);color:white;padding:11px 16px;border-radius:8px}.inline{display:inline}.navbutton{border:0;background:none;font:600 14px 'DM Sans';cursor:pointer;margin-left:20px}main{max-width:1120px;margin:0 auto;padding:52px 24px 90px}.hero{padding:74px 0 86px;max-width:720px}.eyebrow{color:var(--green);font-size:11px;font-weight:700;letter-spacing:2px}.hero h1{font:800 clamp(48px,7vw,76px)/1.05 Manrope;margin:20px 0}.hero h1 span{color:var(--green)}.hero p{color:var(--muted);font-size:18px;line-height:1.7;max-width:590px}.actions{display:flex;gap:12px;margin-top:28px}.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;padding:12px 18px;font:700 14px 'DM Sans';text-decoration:none;cursor:pointer}.primary{background:var(--green);color:white}.secondary{border:1px solid var(--line);background:white;color:var(--ink)}.full{width:100%;margin-top:20px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;border-top:1px solid var(--line);padding-top:28px}.features article{background:white;border:1px solid var(--line);border-radius:12px;padding:22px}.features p,.muted,small{color:var(--muted);line-height:1.6}.auth{max-width:430px;margin:20px auto;background:white;border:1px solid var(--line);border-radius:16px;padding:34px}.auth h1,.pagehead h1{font:800 32px Manrope;margin:12px 0}.auth form{display:grid;gap:9px;margin:25px 0}.auth label{font-size:13px;font-weight:700}.auth input,.shareform input,.shareform select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:14px 'DM Sans'}.auth a,.docactions a{color:var(--green);font-weight:700;text-decoration:none}.flash{padding:12px 16px;border-radius:8px;margin-bottom:16px;background:#eaf5ee;color:#176b52}.flash.error{background:#fff0ed;color:#a33}.pagehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:24px;margin:22px 0 34px}.panel h2{font:700 18px Manrope;margin:0 0 18px}.upload{display:flex;gap:14px;align-items:center;margin-bottom:10px}.upload input{flex:1}.section-title{font:700 20px Manrope;margin:34px 0 16px}.section-title span{font:500 13px 'DM Sans';color:var(--muted);margin-left:8px}.docgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.doc{background:white;border:1px solid var(--line);border-radius:13px;padding:20px}.fileicon{width:38px;height:38px;border-radius:10px;background:var(--pale);color:var(--green);display:grid;place-items:center;font-size:21px}.doc h3{font:700 16px Manrope;overflow-wrap:anywhere}.docactions{display:flex;gap:18px;font-size:13px;margin:15px 0}.shareform{display:flex;gap:7px;margin:16px 0 12px}.shareform input{min-width:0}.shareform select{width:130px}.small{padding:10px 12px}.text-danger{border:0;background:none;color:#a33;font-weight:700;cursor:pointer;padding:8px 0}.empty{border:1px dashed #cfdad3;border-radius:12px;padding:28px;color:var(--muted);text-align:center;background:#fff}.tag{background:var(--pale);color:var(--green);padding:4px 8px;border-radius:30px;font-size:12px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:13px;border-bottom:1px solid var(--line)}th{color:var(--muted)}.hash{font-family:monospace;color:var(--muted)}footer{text-align:center;padding:28px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}@media(max-width:700px){main{padding:30px 18px}.features,.docgrid{grid-template-columns:1fr}.upload{align-items:stretch;flex-direction:column}.shareform{flex-wrap:wrap}.shareform input{flex:1 1 100%}.hero{padding:40px 0 55px}nav{padding:0 18px}nav a{margin-left:12px}}
+
+/* Compact document sharing controls */
+.shareform {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.shareform input[type="email"] {
+    flex: 1 1 140px;
+    min-width: 0;
+    width: 100%;
+    padding: 8px;
+    font-size: 13px;
+}
+
+.shareform select {
+    flex: 1 1 100px;
+    min-width: 0;
+    width: 100%;
+    padding: 8px;
+    font-size: 13px;
+}
+
+.shareform button {
+    padding: 8px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
